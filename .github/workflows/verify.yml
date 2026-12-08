@@ -1,0 +1,27 @@
+name: Pollroom end-to-end check
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  browser-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and start application
+        run: docker compose up --build -d
+      - name: Wait for the app
+        run: curl --fail --retry 30 --retry-all-errors --retry-delay 2 http://localhost:8080/
+      - name: Install test browser
+        run: |
+          npm install --no-save playwright@1.55.1
+          npx playwright install --with-deps chromium
+      - name: Verify the voting flow and record the walkthrough
+        run: node checks/walkthrough.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pollroom-walkthrough
+          path: demo/Pollroom.webm
+      - name: Show service diagnostics on failure
+        if: failure()
+        run: docker compose logs --tail 100
