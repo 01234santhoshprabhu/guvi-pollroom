@@ -1,0 +1,17 @@
+services:
+  app:
+    build: .
+    restart: on-failure
+    ports: ["127.0.0.1:8080:8080"]
+    environment:
+      MONGO_URI: mongodb://mongo:27017
+      REDIS_URL: redis://redis:6379/0
+      COOKIE_SECURE: "false"
+    depends_on: [mongo, redis]
+  mongo:
+    image: mongo:7
+    volumes: [poll-data:/data/db]
+  redis:
+    image: redis:7-alpine
+volumes:
+  poll-data:
